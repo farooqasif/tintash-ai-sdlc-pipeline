@@ -26,11 +26,12 @@ Then restart Claude Code (`/exit`, then `claude`) so it loads the new `/pipeline
 | Replaced with this repo's version | Kept as it is |
 |---|---|
 | `/pipeline` skill: `.claude/skills/pipeline/SKILL.md` | BMad (skipped if `.claude/skills/bmad` exists) |
-| `tools/pipeline/state.mjs` | hGATE skills, tools and docs that already exist |
+| `tools/pipeline/state.mjs`, `tools/pipeline/team.mjs` | hGATE skills, tools and docs that already exist |
 | `tools/ticket-check/check.mjs` | hGATE's section of `CLAUDE.md`, and the rest of your `CLAUDE.md` |
 | The "Tintash pipeline" sections of `CLAUDE.md` | Sofia's rules: `_bmad/custom/bmad-agent-po.toml`, `_bmad/custom/tintash-ticket-template.md` |
 | The pipeline's npm scripts in `package.json` | `.github/workflows/hgate-verify.yml` |
 | `.tintash-pipeline` | Your areas, specs, tests, code, PRD, notes and tickets |
+| | `.tintash-team.json` (your PM, tech lead and history) |
 
 If your copy of Sofia's rules differs from this version, the installer keeps yours and
 prints a line like:
@@ -91,7 +92,7 @@ released a version that uses it.
    `2.0.0` when projects must change something by hand).
 3. Add an entry to `CHANGELOG.md`: what changed and anything users must do.
 4. Update the docs and the version table in `README.md`.
-5. **Run the self-test:** `bash tests/self-test.sh` (the repo's `self-test` GitHub check
+5. **Run the self-test:** `bash tests/team-test.sh` (offline, seconds), then `bash tests/self-test.sh` (the repo's `self-test` GitHub check
    runs it too, on Linux). It installs into a throwaway project and checks the result.
    Because it runs on Linux, also do the next step on a Mac.
 6. **Test on an empty folder, on a Mac.** In Terminal:

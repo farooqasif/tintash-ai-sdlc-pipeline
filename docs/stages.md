@@ -17,21 +17,25 @@ Stages 0–4 happen once per project. Stages 5–10 happen once per area (bounde
 
 ## Stage 0: Setup
 
-**Goal:** BMad and hGATE are installed and BMad knows where to keep this project's files.
+**Goal:** BMad and hGATE are installed, the PM and tech lead are named, and BMad knows
+where to keep this project's files.
 
 **/pipeline does:** if BMad or hGATE is missing, it tells you to run `install.sh` in
-Terminal. Then it runs BMad setup and asks you to confirm the settings. Then it asks the PM
+Terminal. If the project has no team yet, it asks for the PM's and the tech lead's name and
+email (they may be the same person) and saves them in `.tintash-team.json`. Whoever runs
+`/pipeline` first does this. See [Roles and gates](roles-and-gates.md#who-may-sign). Then it runs BMad setup and asks you to confirm the settings. Then it asks the PM
 for a short initiative name and sets `active_initiative = "initiative-<name>"` under
 `[core]` in `_bmad/custom/config.toml`.
 
-**By hand:** `/bmad setup`, then `/bmad` and ask it to create an initiative and make it
+**By hand:** in Terminal, `npm run team -- init --pm-name "<name>" --pm-email <email>
+--tl-name "<name>" --tl-email <email>`. Then inside Claude Code, `/bmad setup`, then `/bmad` and ask it to create an initiative and make it
 active. Check that `active_initiative` is in `_bmad/custom/config.toml` (the shared,
 committed file), not only in `_bmad/custom/config.user.toml` (your personal, git-ignored
 file).
 
 **Approval:** you confirm the settings; the PM names the initiative.
 
-**Files:** `_bmad/config.toml`, `_bmad/custom/config.toml`, `_bmad/scripts/`, and
+**Files:** `.tintash-team.json`, `_bmad/config.toml`, `_bmad/custom/config.toml`, `_bmad/scripts/`, and
 `_bmad-output/initiative-<name>/`.
 
 **Common problems:** BMad offers an update during setup. Decline it unless the pipeline

@@ -12,6 +12,7 @@ Do **not** run `install.sh` again. In Terminal:
 git clone <project-repo-url> ~/projects/<project-name>
 cd ~/projects/<project-name>
 npm install
+gh auth login
 claude
 ```
 
@@ -34,6 +35,7 @@ folder name you like. You need the same tools as everyone else (see
 | `_bmad/` including `_bmad/custom/config.toml` (with `active_initiative`) | Jira sign-in (`acli jira auth login`) |
 | `_bmad/custom/bmad-agent-po.toml`, `tintash-ticket-template.md`, `trackers/*.toml` | Linear sign-in (`claude mcp add ...` and `/mcp`) |
 | `_bmad-output/` (notes, PRD, tickets) | `node_modules/`, `.hgate/` (rebuilt on each machine) |
+| `.tintash-team.json` (PM, tech lead and the change history) | Your GitHub sign-in (`gh auth login`) |
 | `CLAUDE.md`, `tools/`, `docs/`, `package.json`, `package-lock.json` | |
 
 Never put passwords, API tokens or personal settings in a committed file.
@@ -50,9 +52,10 @@ Never put passwords, API tokens or personal settings in a committed file.
 - **Merge with merge commits.** BDD sign-off records name an exact commit. Squash or rebase
   merges create new commits, so the record no longer points at what was signed. On GitHub
   or Bitbucket, choose "Create a merge commit" (or "Merge commit") for pull requests.
-- **One person approves each gate**, by name and role, in the Claude Code session where the
-  gate is asked. See [Roles and gates](roles-and-gates.md). The person running the session
-  may be a developer; the signer is still the tech lead.
+- **Only the named PM and tech lead sign**, each from their own machine, checked through
+  their GitHub account. If a gate waits on someone else, `/pipeline` blocks signing and says
+  who it waits on: commit and push, and they pull and run `/pipeline` to sign. See
+  [Roles and gates](roles-and-gates.md#who-may-sign).
 - **Don't edit signed records.** Sign-off records and review reports in
   `docs/verification/` are never changed. A new attempt makes a new file.
 

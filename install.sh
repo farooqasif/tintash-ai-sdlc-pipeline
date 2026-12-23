@@ -24,6 +24,7 @@ TARGET="${1:-.}"
 cd "$TARGET"
 [ "$(pwd -P)" != "$HERE" ] || die "Run this for a project folder, not inside the pipeline repo itself."
 for c in git node npm uv; do command -v "$c" >/dev/null || die "$c is not installed. On a Mac run: brew install node uv git"; done
+command -v gh >/dev/null || echo "NOTE: the GitHub CLI (gh) is not installed. The PM and tech lead need it to sign gates. On a Mac run: brew install gh && gh auth login"
 [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 22 ] || die "Node 22 or higher is needed. You have $(node -v). Run: brew upgrade node"
 [ "$(pwd -P)" != "$(cd ~ && pwd -P)" ] || die "That is your home folder. Give the project folder instead."
 git rev-parse --show-toplevel >/dev/null 2>&1 || git init -q
@@ -70,6 +71,7 @@ echo "4/7 /pipeline mediator and checks"
 mkdir -p .claude/skills/pipeline tools/pipeline tools/ticket-check
 cp "$P/claude/skills/pipeline/SKILL.md" .claude/skills/pipeline/SKILL.md
 cp "$P/tools/pipeline/state.mjs" tools/pipeline/state.mjs
+cp "$P/tools/pipeline/team.mjs" tools/pipeline/team.mjs
 cp "$P/tools/ticket-check/check.mjs" tools/ticket-check/check.mjs
 
 echo "5/7 package.json, tests and .gitignore"
@@ -80,6 +82,7 @@ npm pkg set \
   "scripts.verify:tickets=node tools/ticket-check/check.mjs" \
   "scripts.verify:properties=node tools/business-verification/verify.mjs --root ." \
   "scripts.pipeline=node tools/pipeline/state.mjs" \
+  "scripts.team=node tools/pipeline/team.mjs" \
   "scripts.project:sync=node tools/project-projection/generate.mjs --root ." \
   "scripts.project:check=node tools/project-projection/generate.mjs --root . --check" \
   "scripts.project:status=node tools/project-status/generate.mjs --root ."

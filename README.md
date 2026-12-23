@@ -13,6 +13,8 @@ tested code and tickets, run in Claude Code inside the project's Git repo.
 - **`/pipeline`** runs the whole flow in one Claude Code session. It reads the project's
   files, tells you the stage and the next step, asks before starting it, stops at every
   approval, and commits after each step.
+- **Named signers.** Each project names a PM and a tech lead. They sign gates from their own
+  machines, checked through their GitHub account; anyone else is blocked from signing.
 
 ```text
 call notes ─▶ BMad: note ─▶ PRD ─▶ client approval
@@ -39,8 +41,9 @@ There are two places you type commands:
 **1. Install the tools (once per Mac).** In Terminal:
 
 ```bash
-brew install node uv git
+brew install node uv git gh
 brew install --cask claude-code
+gh auth login
 ```
 
 You need Node 22 or higher (`node -v` shows it). Don't have Homebrew? See
@@ -68,7 +71,7 @@ unsaved changes.
 
 ```bash
 cd ~/projects/my-project
-git add -A && git commit -m "chore: install Tintash pipeline 1.0.0"
+git add -A && git commit -m "chore: install Tintash pipeline 1.1.0"
 ```
 
 **5. Start.** In Terminal type `claude`, sign in with your own Claude account the first
@@ -90,6 +93,7 @@ See [Working as a team](docs/working-as-a-team.md).
 | `.claude/skills/<hgate skill>` | Links so Claude Code finds the hGATE skills | Installer |
 | `.claude/skills/pipeline/SKILL.md` | The `/pipeline` mediator | This repo (updated on re-install) |
 | `tools/pipeline/state.mjs` | Works out the stage (`npm run pipeline`) | This repo (updated on re-install) |
+| `tools/pipeline/team.mjs` | Names the PM and tech lead and checks who may sign (`npm run team`) | This repo (updated on re-install) |
 | `tools/ticket-check/check.mjs` | Checks stories copy the scenarios (`npm run verify:tickets`) | This repo (updated on re-install) |
 | `tools/bdd-traceability`, `tools/verify-spec`, `tools/shared`, `tools/project-projection`, `tools/project-status`, `tools/gherkin-viewer`, `tools/business-verification` | hGATE's checks and viewer | hGATE |
 | `docs/change-classification.md`, `docs/hgate-project.schema.json` | hGATE reference files | hGATE |
@@ -100,6 +104,7 @@ See [Working as a team](docs/working-as-a-team.md).
 | `jest.config.js`, `tsconfig.json`, `src/`, `test/` | TypeScript and Jest, only if the project had no test runner | Installer |
 | `.gitignore` | Adds `node_modules/`, `.hgate/`, `.DS_Store`, `_bmad/custom/*.user.toml` | Installer |
 | `.tintash-pipeline` | Which pipeline, BMad and hGATE versions were installed | Installer |
+| `.tintash-team.json` | The PM, the tech lead and the history of changes (made on the first `/pipeline` run) | `/pipeline` (`team.mjs`) |
 
 As you work, the pipeline adds `_bmad/` settings, `_bmad-output/` (notes, PRD, tickets),
 `docs/domain-map.md`, `docs/context-map.md`, `docs/verification/` (reviews and
@@ -111,7 +116,7 @@ sign-offs), one `.github/skills/<area>/` folder per area, and code in `src/` and
 
 | Stage | What happens | Tool | Who approves |
 |---|---|---|---|
-| 0 Setup | BMad settings; name the initiative folder | `/bmad` | You confirm settings; PM names the initiative |
+| 0 Setup | Name the PM and tech lead; BMad settings; name the initiative folder | `/pipeline`, `/bmad` | Whoever runs it first names the team; you confirm settings; PM names the initiative |
 | 1 Clean the notes | Call notes become one cited note | BMad (`/bmad-distill`) | PM checks the note |
 | 2 Draft the PRD | John drafts the PRD with the PM | `/bmad-agent-pm` | PM answers John's questions |
 | 3 Validate and approve the PRD | Open questions settled; client approves a version | `/bmad-agent-pm` | PM and tech lead review; **client approves** |
@@ -143,10 +148,11 @@ Stages 5 to 10 repeat for each area, one area at a time.
 
 | Part | Version |
 |---|---|
-| This pipeline | 1.0.0 (see `VERSION`) |
+| This pipeline | 1.1.0 (see `VERSION`) |
 | BMad Method | npm `bmad-method` 7.2.1, skills from BMAD-METHOD commit `2047f07` |
 | hGATE | [mali-tintash/hgate](https://github.com/mali-tintash/hgate) at commit `befc033` |
 | Node | 22 or higher |
+| GitHub CLI (`gh`) | Any recent version, signed in, for the PM and tech lead |
 | Tests | TypeScript and Jest (hGATE's checks support only these) |
 
 Each project records what it got in its `.tintash-pipeline` file.

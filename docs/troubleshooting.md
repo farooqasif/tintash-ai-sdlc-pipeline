@@ -105,6 +105,25 @@ project folder. Check that you started it in the project's root folder (the one 
 Newer BMad downloads name the note skill `bmad-distill`. Tell Claude to use `bmad-distill`
 on the notes (or type `/bmad-distill` yourself). Notes still go to `_bmad-output/notes/`.
 
+### `Signing blocked: this gate waits on ...`
+
+The gate needs the PM or tech lead named in `.tintash-team.json`, and the GitHub account
+signed in on this machine is not theirs. This is expected when a developer runs the build:
+commit and push, and the named person pulls, runs `/pipeline` and signs. If you *are* that
+person:
+
+- `npm run team -- whoami` shows which GitHub account you're signed in as. Switch with
+  `gh auth login`.
+- If it says GitHub would not share your email: `gh auth refresh -h github.com -s user:email`.
+- If the email in the team file is wrong, the PM or tech lead fixes it with
+  `npm run team -- set --role <pm|tech-lead> --name "<name>" --email <email>`.
+- `has read access`: ask the repo's owner for write access on GitHub.
+
+### `The GitHub CLI (gh) is not installed` / `You are not signed in to GitHub here`
+
+In Terminal: `brew install gh`, then `gh auth login`. You can still see the status without
+it, but you can't sign gates.
+
 ### hGATE stops: uncommitted changes
 
 hGATE refuses to start a stage while there are uncommitted changes, so it can tell your

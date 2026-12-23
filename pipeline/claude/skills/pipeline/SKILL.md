@@ -16,8 +16,10 @@ the BMad and hGATE skills do, and hand over between them.
 ## The loop
 
 1. **Read the state.** Run `node tools/pipeline/state.mjs`. If it prints a WARNING, say it.
-2. **Report in a few lines:** the stage (its number and name from the doc), each area's
-   lifecycle and tickets, open journey findings, then the next step, its gate and who acts.
+   On the first pass of the session, also run `node tools/pipeline/team.mjs whoami` (see "Team").
+2. **Report in a few lines:** who is signed in and their role here, the stage (its number and
+   name from the doc), each area's lifecycle and tickets, open journey findings, then the next
+   step, its gate and who acts. When the gate waits on someone else, name them (the `Signs:` line).
 3. **Ask once:** "Start <next step> now?" If the person only asked where things stand, stop here.
 4. **Run the step** as "Running each kind of step" says, in this session.
 5. **Close the step.** Make sure no BMad persona is still active (say "Back to the pipeline" and
@@ -39,14 +41,42 @@ The `[skill args]` part of the state's `Next:` line names the skill to run.
 | Reviews | `bc-review <area> spec-only` and `bc-review <area> full` | Run as a separate reviewer that has not seen the build: start a subagent (Agent tool) with this prompt: "Use the bc-review skill for <area> in <mode> mode. Follow it exactly, read-only. Return the complete final report with its frontmatter values (blocking_findings, outcome). Do not write any file." Then show the person the report and outcome, ask the tech lead to approve it, and write the report file and gate rows exactly as bc-review's "Persisted Report and Gate Evidence" section says. If you cannot start a subagent, run bc-review here and say the review is not independent. |
 | Setup | Terminal | Some steps need Terminal (the setup script, `acli` sign-in). Give the exact command and wait. |
 
+## Team: who may sign
+
+The PM and the tech lead are named in `.tintash-team.json` (committed). Each is checked through
+the GitHub account signed in on this machine (`gh`), not through anything typed in the chat.
+`tools/pipeline/team.mjs` does every check and every change; never edit the file yourself.
+
+- **No team yet** (the state says "Name the PM and the tech lead"): ask the person for the PM's
+  name and email and the tech lead's name and email (they may be the same person), then run
+  `node tools/pipeline/team.mjs init --pm-name "<name>" --pm-email <email> --tl-name "<name>" --tl-email <email>`
+  and commit with `pipeline: stage 0 name the PM and tech lead`. Anyone may do this.
+- **`whoami` fails** (gh missing or signed out): give the Terminal command it prints and wait.
+  The person can still see the status, but nobody can sign a gate until it works.
+- **`whoami` lists `unlinked`:** run `node tools/pipeline/team.mjs bind` and commit, so later
+  checks use their GitHub username.
+- **Changing the PM or tech lead:** when asked, run
+  `node tools/pipeline/team.mjs set --role <pm|tech-lead> --name "<name>" --email <email>` and
+  commit with `pipeline: change <role> to <name>`. The tool allows it only for the current PM or
+  tech lead and records it in the history. Gates already signed stay valid; gates not yet signed
+  now wait on the new person.
+
 ## Gates: stop exactly where the skills stop
 
-- Every `H` gate needs the named person's explicit approval in this conversation. Ask for their
-  name and role; never invent a signer, and never treat silence, "ok" to a different question,
-  or approval of a plan as approval of a gate.
+- **Check before every signature.** The state's `Signs:` lines name the role(s) for the step's
+  gate. Before you record any approval, run `node tools/pipeline/team.mjs check --role <role>`.
+  If it fails, signing is blocked: do not record the approval, do not accept someone typing the
+  signer's name, and do not move the area past the gate. Say who the gate waits on, finish and
+  commit the work up to the gate, and suggest pushing it so the signer can pull, run `/pipeline`
+  on their own machine and sign there. This holds inside hGATE and BMad skills too: when a
+  skill asks for an approval the person here may not give, answer that it waits on the signer.
+- The signer recorded is always the name from `.tintash-team.json` for that role, with the role.
+- Every `H` gate needs that person's explicit approval in this conversation. Never treat silence,
+  "ok" to a different question, or approval of a plan as approval of a gate.
 - **PRD approval (stage 3):** set the PRD's `status: final` and add
   `approved: "v<version>, approved by <name> (<organisation>) on <YYYY-MM-DD>"` to its
-  frontmatter only after the PM confirms the client approved that version.
+  frontmatter only after the PM, passing `team.mjs check --role pm`, confirms the client approved
+  that version. Ask how the client approved (email, call, date) and put it in the commit message.
 - **New rules found later** (during refinement, review or a change) go back into the PRD as a new
   version and need the PRD owner's approval before the area's spec is approved.
 - Never edit a signed sign-off record or a persisted review report. A later attempt makes a new file.
@@ -88,7 +118,8 @@ ticket step. The state script tells you when one is due:
 ## Never
 
 - Use `bmad-build`, `bmad-build-auto` or `bmad-agent-dev` for product code.
-- Publish, move or close a ticket without the PM's yes.
+- Publish, move or close a ticket without the PM's yes (`team.mjs check --role pm` must pass).
+- Edit `.tintash-team.json` by hand, or record a signature when `team.mjs check` fails.
 - Skip a gate, a review or a commit to save time.
 
 ## Long sessions

@@ -2,6 +2,30 @@
 
 All notable changes to the Tintash delivery pipeline. Versions follow `VERSION`.
 
+## 1.1.0 (2026-12-23)
+
+### Added
+
+- **Named signers.** Each project names a PM and a tech lead in `.tintash-team.json`
+  (committed). Whoever runs `/pipeline` first names them; they may be the same person.
+- `tools/pipeline/team.mjs` (`npm run team`): `init`, `set`, `bind`, `whoami`, `check` and
+  `show`. It checks who you are through the GitHub account signed in on the machine (`gh`),
+  and that you have write access to the repo on GitHub.
+- `/pipeline` blocks signing a gate unless you hold its role, says who the gate waits on, and
+  lets that person sign from their own clone. The state script prints a `Signs:` line naming them.
+- The PM or the tech lead can change either role. Each change is kept in the file's history;
+  gates not yet signed move to the new person.
+- `tests/team-test.sh`: offline checks with a fake `gh`, also run by `tests/self-test.sh`.
+
+### What you need to do
+
+- Install and sign in to the GitHub CLI: `brew install gh`, `gh auth login`, and
+  `gh auth refresh -h github.com -s user:email`.
+- Update each project (re-run `install.sh` and commit). On its next `/pipeline` run it asks
+  once for the PM and tech lead.
+- Where hGATE allows a Technical PM to sign, the pipeline now asks the tech lead. If your PM
+  is the technical lead, name them as tech lead too.
+
 ## 1.0.0 (2026-12-23)
 
 First release.

@@ -12,6 +12,11 @@
 - A business rule discovered while writing scenarios goes back to the PRD owner
   for confirmation before it is approved.
 - If the PRD and an approved specification disagree, stop and ask.
+- Only the PM and the tech lead named in `.tintash-team.json` sign gates, each checked through
+  the GitHub account signed in on this machine. Before recording any approval, run
+  `node tools/pipeline/team.mjs check --role <pm|tech-lead>`. If it fails, do not record the
+  approval or accept a typed name: say the gate waits on that person and stop at the gate.
+  Never edit `.tintash-team.json` by hand; use `team.mjs init`, `set` or `bind`.
 - Keep BMad's planning files in an initiative folder (`_bmad-output/initiative-<slug>/`)
   so each bounded context can be its own epic. Set `active_initiative` to it before
   the PRD is written.

@@ -8,6 +8,36 @@ The PRD approval is a BMad step. All the other gates are hGATE's own, used uncha
 records each one as a row in the area's `.github/skills/<area>/status.md`, under
 **Gate Evidence**, with the signer's name, role and date.
 
+## Who may sign
+
+Each project names one **PM** and one **tech lead** in `.tintash-team.json`, a committed file.
+They may be the same person. `/pipeline` checks who you are through the GitHub account signed
+in on your machine (the `gh` command), not through a name typed in the chat.
+
+- **First run.** Whoever runs `/pipeline` first gives the PM's and the tech lead's name and
+  email. Projects that started before version 1.1.0 are asked once, on their next run.
+- **Matching you.** The first time a named person runs `/pipeline`, it matches their email to
+  their GitHub account and saves their GitHub username. After that it checks the username.
+  If GitHub keeps your email private, run `gh auth refresh -h github.com -s user:email` once.
+- **Signing.** Before every approval, `/pipeline` checks that you hold that gate's role and have
+  write access to the repo on GitHub. If not, signing is blocked: you still see the status and
+  can run the work up to the gate, and `/pipeline` says who the gate waits on. Commit and push,
+  and that person pulls, runs `/pipeline` on their own machine and signs.
+- **Changing the team.** The current PM or the current tech lead can change either role:
+  ask `/pipeline`, or in Terminal run
+  `npm run team -- set --role <pm|tech-lead> --name "<name>" --email <email>`. Each change is
+  kept in the file's history. Gates already signed stay valid; gates not yet signed now wait on
+  the new person.
+- **See the team:** `npm run team` (the team and its history) or `npm run team -- whoami`
+  (who you are signed in as, and your roles here).
+
+Where hGATE lets a **Technical PM** sign (GATE-DISC-BOUNDARY, GATE-REF-APPROVAL), the pipeline
+asks the tech lead. If your PM is the project's technical lead, name them as tech lead too.
+
+This check is a guide, not a lock: someone could edit `.tintash-team.json` by hand or skip
+`/pipeline`. To enforce it, protect the main branch on GitHub and add a `CODEOWNERS` entry that
+needs the tech lead's review for `docs/verification/` and `.github/skills/*/status.md`.
+
 ## Gate list
 
 hGATE has three kinds of gate: **H** (a person approves), **D** (a check runs and passes),
@@ -52,10 +82,12 @@ DISCOVERED -> REFINING -> REFINED -> SPEC_REVIEWED -> IMPLEMENTING -> IMPLEMENTE
 - Answers questions through the PM.
 - **Approves the PRD**, by version. A later change (or a new rule found during scenarios)
   means a new PRD version and a new approval.
-- Never signs in to the project or Claude Code.
+- Never signs in to the project or Claude Code. The PM relays the approval.
+- The PM's GitHub account must pass the check when the approval is recorded.
 
 ### PM
 
+- Named in `.tintash-team.json`; checked through their GitHub account.
 - Provides the call notes and answers John's questions (stages 1–2).
 - Gets the client's approval and tells `/pipeline` who approved which version (stage 3).
 - Confirms business rules while scenarios are written (stage 5). If the PM is also the
@@ -66,6 +98,8 @@ DISCOVERED -> REFINING -> REFINED -> SPEC_REVIEWED -> IMPLEMENTING -> IMPLEMENTE
 
 ### Tech lead
 
+- Named in `.tintash-team.json`; checked through their GitHub account. Signs from their own
+  clone of the project.
 - Reviews the PRD with the PM before it goes to the client.
 - Signs GATE-DISC-BOUNDARY, GATE-REF-APPROVAL, GATE-SREV-REPORT, GATE-IMPL-SIGNOFF,
   GATE-IMPL-PROPS (if used), GATE-VER-REPORT, and confirms each journey check.
@@ -76,8 +110,8 @@ DISCOVERED -> REFINING -> REFINED -> SPEC_REVIEWED -> IMPLEMENTING -> IMPLEMENTE
 
 - Runs the build stages in Claude Code (`/pipeline`, or `/bc-implementation` and
   `/bc-enhancement` by hand), reads the tests and code, and fixes what the tech lead asks.
-- Does not sign the tech lead's gates. A developer may run the steps; the sign-off is a
-  separate person's decision.
+- Does not sign the tech lead's gates; `/pipeline` blocks it. A developer may run the steps;
+  the sign-off is a separate person's decision. Developers are not named in the team file.
 - Never builds product code with BMad's build agents (`bmad-build`, `bmad-build-auto`,
   `bmad-agent-dev`). Code goes through hGATE.
 
@@ -99,7 +133,7 @@ DISCOVERED -> REFINING -> REFINED -> SPEC_REVIEWED -> IMPLEMENTING -> IMPLEMENTE
 
 | Stage | Acts | Approves |
 |---|---|---|
-| 0 Setup | Anyone | You confirm BMad's settings; PM names the initiative |
+| 0 Setup | Anyone | Whoever runs it first names the PM and tech lead; you confirm BMad's settings; PM names the initiative |
 | 1 Notes | PM | PM checks the note |
 | 2 PRD draft | PM with John | – |
 | 3 PRD approval | PM, tech lead | Client |

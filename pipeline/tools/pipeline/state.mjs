@@ -56,6 +56,11 @@ const hgateInstalled = existsSync('.claude/skills/hgate-guide') && existsSync('t
 const configText = read('_bmad/custom/config.user.toml') + '\n' + read('_bmad/custom/config.toml') + '\n' + read('_bmad/config.toml');
 const activeInitiative = (configText.match(/^active_initiative\s*=\s*"([^"]*)"/m)?.[1] ?? '').trim();
 const OUT = '_bmad-output';
+
+// ---------- team (who signs which gates; see tools/pipeline/team.mjs) ----------
+let team = null;
+try { team = existsSync('.tintash-team.json') ? JSON.parse(read('.tintash-team.json')) : null; } catch { team = { invalid: true }; }
+const teamReady = !!(team?.pm?.email && team?.techLead?.email);
 const initDir = activeInitiative ? join(OUT, activeInitiative) : '';
 const notes = walk(join(OUT, 'notes')).filter(f => f.endsWith('.md'));
 const prds = walk(OUT).filter(f => f.endsWith('.md') && /^template:\s*prd/m.test(front(read(f))));
@@ -140,6 +145,7 @@ const IN_FLIGHT = ['REFINING', 'REFINED', 'SPEC_REVIEWED', 'IMPLEMENTING', 'CHAN
 const warnings = [];
 function decide() {
   if (!bmadInstalled || !hgateInstalled) return { stage: 0, name: 'Setup', action: 'Run the Tintash pipeline install.sh for this folder, in Terminal', who: 'You, in Terminal' };
+  if (!teamReady) return { stage: 0, name: 'Setup', action: team?.invalid ? '.tintash-team.json is not valid JSON; fix it or restore it with git' : 'Name the PM and the tech lead (name and email each; they may be the same person)', gate: 'Whoever runs this first names them; both are checked through GitHub at every gate', who: 'You' };
   if (!bmadSetUp) return { stage: 0, name: 'Setup', action: 'Finish BMad setup', skill: 'bmad', args: 'setup', who: 'Claude, then you confirm the settings' };
   if (!activeInitiative) return { stage: 0, name: 'Setup', action: 'Create the project initiative folder and make it active', skill: 'bmad', args: 'Create an initiative for this project and make it active', who: 'You name it' };
   if (!notes.length && !prd) return { stage: 1, name: 'Clean the notes', action: 'Turn the call notes into a cited note', skill: distillSkill, gate: 'Ask the PM where the notes are', who: 'PM' };
@@ -199,14 +205,22 @@ function decide() {
   return { stage: 4, name: 'Find the bounded contexts', action: 'No bounded contexts in docs/domain-map.md', skill: 'domain-exploration', who: 'Tech lead' };
 }
 const next = decide();
+// Which roles sign this step's gate. The PM records the client's PRD approval; "Ask:" gates are the PM's.
+const ROLE_NAMES = { pm: 'PM', 'tech-lead': 'Tech lead' };
+next.signers = !next.gate || !teamReady ? []
+  : next.stage === 3 || next.gate.startsWith('Ask:') ? ['pm']
+  : ['pm', 'tech-lead'].filter(r => r === 'pm' ? /\bPM\b/.test(next.gate.replace(/technical PM/gi, '')) : /tech lead/i.test(next.gate));
+const holder = r => team?.[r === 'pm' ? 'pm' : 'techLead'];
 const state = {
   next, warnings,
+  team: teamReady ? { pm: team.pm, techLead: team.techLead } : null,
   prd, notes: notes.map(rel), activeInitiative,
   areas: bcs.map(b => ({ id: b.id, lifecycle: b.lifecycle, scenarios: b.scenarios.length, stories: b.stories.length, ticketsMatch: b.ticketsMatch, published: b.published, keptLocal: b.keptLocal, tracker: b.tracker, storyStates: b.stories.map(s => `${s.title}: ${s.state}${s.trackerId ? ` (${s.trackerId})` : ''}`) })),
   journeys: journeys.map(j => ({ id: j.id, areas: j.bcs, validated: j.validated, openFindings: j.openFindings })),
 };
 if (asJson) { console.log(JSON.stringify(state, null, 2)); process.exit(0); }
 console.log(`Stage ${next.stage}: ${next.name}`);
+if (teamReady) console.log(`Team: PM ${team.pm.name} <${team.pm.email}>, tech lead ${team.techLead.name} <${team.techLead.email}>`);
 if (prd) console.log(`PRD: ${prd.file} (${prd.status}${prd.approved ? `, approved: ${prd.approved}` : ', not approved'})`);
 for (const a of state.areas) console.log(`Area ${a.id}: ${a.lifecycle}, ${a.scenarios} scenarios, ${a.stories} stories${a.stories ? (a.ticketsMatch ? ', tickets match' : ', TICKETS OUT OF DATE') : ''}${a.published ? ', published' : a.keptLocal ? ', kept local' : ''}`);
 for (const j of state.journeys) console.log(`Journey ${j.id}: ${j.validated ? (j.openFindings.length ? `findings open: ${j.openFindings.join('; ')}` : 'validated') : 'not checked yet'}`);
@@ -214,3 +228,4 @@ for (const w of warnings) console.log(`WARNING: ${w}`);
 console.log(`Next: ${next.action}${next.skill ? ` [${next.skill}${next.args ? ' ' + next.args : ''}]` : ''}`);
 if (next.gate) console.log(`Gate: ${next.gate}`);
 console.log(`Who: ${next.who}`);
+for (const r of next.signers) console.log(`Signs: ${ROLE_NAMES[r]} ${holder(r).name} <${holder(r).email}> (check: node tools/pipeline/team.mjs check --role ${r})`);

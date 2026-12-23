@@ -40,7 +40,7 @@ then close Terminal and open it again.
 In Terminal:
 
 ```bash
-brew install node uv git
+brew install node uv git gh
 brew install --cask claude-code
 ```
 
@@ -50,10 +50,11 @@ Check them:
 node -v
 uv --version
 git --version
+gh --version
 claude --version
 ```
 
-**Success looks like:** four version numbers. `node -v` must show `v22` or higher. If it
+**Success looks like:** five version numbers. `node -v` must show `v22` or higher. If it
 shows less, run `brew upgrade node`.
 
 ### Tell Git who you are (first time only)
@@ -62,6 +63,18 @@ shows less, run `brew upgrade node`.
 git config --global user.name "Your Name"
 git config --global user.email "you@tintash.com"
 ```
+
+### Sign in to GitHub
+
+The pipeline checks who signs each gate through your GitHub account. In Terminal:
+
+```bash
+gh auth login
+gh auth refresh -h github.com -s user:email
+```
+
+Choose **GitHub.com** and sign in with the browser. The second command lets the pipeline
+match your work email to your account.
 
 ### Sign in to Claude Code
 
@@ -98,7 +111,7 @@ It takes a few minutes. It prints seven steps, `1/7 BMad 7.2.1 (skills 2047f07)`
 
 ```text
 Done. Next:
-  git add -A && git commit -m "chore: install Tintash pipeline 1.0.0"
+  git add -A && git commit -m "chore: install Tintash pipeline 1.1.0"
   claude        then type  /pipeline
 ```
 
@@ -110,7 +123,7 @@ Now add the sample notes and commit everything. In Terminal:
 cd ~/projects/brightdesk-demo
 mkdir -p samples
 cp ~/tintash-delivery-pipeline/examples/brightdesk/*.md samples/
-git add -A && git commit -m "chore: install Tintash pipeline 1.0.0 and add sample notes"
+git add -A && git commit -m "chore: install Tintash pipeline 1.1.0 and add sample notes"
 ```
 
 Check the stage from Terminal:
@@ -123,8 +136,9 @@ npm run pipeline
 
 ```text
 Stage 0: Setup
-Next: Finish BMad setup [bmad setup]
-Who: Claude, then you confirm the settings
+Next: Name the PM and the tech lead (name and email each; they may be the same person)
+Gate: Whoever runs this first names them; both are checked through GitHub at every gate
+Who: You
 ```
 
 ## 4. First run on the Brightdesk notes
@@ -151,11 +165,11 @@ commits them, then reports the next stage. What to expect:
 
 | Stage | What you do | What to check |
 |---|---|---|
-| 0 Setup | Accept BMad's settings. When asked for an initiative name, type `room-booking`. | `_bmad/custom/config.toml` has `active_initiative = "initiative-room-booking"` |
+| 0 Setup | Name yourself as both PM and tech lead, with the email of your GitHub account. Accept BMad's settings. When asked for an initiative name, type `room-booking`. | `_bmad/custom/config.toml` has `active_initiative = "initiative-room-booking"` |
 | 1 Clean the notes | Say the notes are in `samples/` | A note appears in `_bmad-output/notes/`. It must say bookings are up to **3 hours** (the email corrected the call's 2 hours), and list recurring slots as an open question. |
 | 2 Draft the PRD | Answer John's questions. For practice, say recurring slots are out of scope. | A PRD in `_bmad-output/initiative-room-booking/` |
 | 3 Approve the PRD | Play the client: say "Lina (Brightdesk) approved v1.0 today" | PRD frontmatter has `status: final` and an `approved:` line |
-| 4 Find the areas | Read the proposed areas, approve as tech lead (give your name and "Tech lead") | `docs/domain-map.md`; expect two areas, such as `room-bookings` and `notifications` |
+| 4 Find the areas | Read the proposed areas, approve as tech lead | `docs/domain-map.md`; expect two areas, such as `room-bookings` and `notifications` |
 | 5 Scenarios and spec review | Confirm the business rules; approve the spec; approve the review | `.github/skills/room-bookings/bdd-scenarios.md` and a report in `docs/verification/bc-reviews/` |
 | 6 Tickets | Say yes to writing stories; choose **keep local** | Story files under `_bmad-output/initiative-room-booking/tickets/` |
 | 7–8 Build | Approve the plan; review the tests; sign off | Tests in `test/`, code in `src/`, a record in `docs/verification/bdd-signoffs/` |
