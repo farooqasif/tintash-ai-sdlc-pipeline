@@ -77,6 +77,10 @@ an area's scenarios and build on one branch and merge it when it is signed off.
 
 ### Bitbucket
 
+Signing works on Bitbucket too: the PM and tech lead are still checked through their GitHub
+account (`gh auth login`), but their write access to the Bitbucket repo isn't checked by the
+pipeline. Bitbucket checks it when they push the sign-off.
+
 hGATE ships a Bitbucket template:
 [`templates/ci/bitbucket-pipelines.hgate.yml`](https://github.com/mali-tintash/hgate/blob/befc0330301ecc853d050235d06fe26102df7d6c/templates/ci/bitbucket-pipelines.hgate.yml).
 

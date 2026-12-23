@@ -15,6 +15,9 @@ All notable changes to the Tintash delivery pipeline. Versions follow `VERSION`.
   lets that person sign from their own clone. The state script prints a `Signs:` line naming them.
 - The PM or the tech lead can change either role. Each change is kept in the file's history;
   gates not yet signed move to the new person.
+- **Repos on Bitbucket or other hosts.** Identity is still checked through GitHub; write
+  access is checked only for GitHub repos. A project with no remote yet can sign with a
+  warning that write access wasn't checked.
 - `tests/team-test.sh`: offline checks with a fake `gh`, also run by `tests/self-test.sh`.
 
 ### What you need to do

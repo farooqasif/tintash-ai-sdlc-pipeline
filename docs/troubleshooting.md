@@ -119,6 +119,11 @@ person:
   `npm run team -- set --role <pm|tech-lead> --name "<name>" --email <email>`.
 - `has read access`: ask the repo's owner for write access on GitHub.
 
+### `WARNING: this project has no remote yet`
+
+You can sign, but your write access wasn't checked. Push the project to GitHub
+(`git remote add origin <url>` and `git push -u origin main`) before the tech lead signs.
+
 ### `The GitHub CLI (gh) is not installed` / `You are not signed in to GitHub here`
 
 In Terminal: `brew install gh`, then `gh auth login`. You can still see the status without

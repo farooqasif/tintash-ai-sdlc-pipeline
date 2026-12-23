@@ -61,6 +61,8 @@ const OUT = '_bmad-output';
 let team = null;
 try { team = existsSync('.tintash-team.json') ? JSON.parse(read('.tintash-team.json')) : null; } catch { team = { invalid: true }; }
 const teamReady = !!(team?.pm?.email && team?.techLead?.email);
+let originUrl = '';
+try { originUrl = execFileSync('git', ['remote', 'get-url', 'origin'], { cwd: ROOT, stdio: 'pipe' }).toString().trim(); } catch { /* no remote */ }
 const initDir = activeInitiative ? join(OUT, activeInitiative) : '';
 const notes = walk(join(OUT, 'notes')).filter(f => f.endsWith('.md'));
 const prds = walk(OUT).filter(f => f.endsWith('.md') && /^template:\s*prd/m.test(front(read(f))));
@@ -220,7 +222,7 @@ const state = {
 };
 if (asJson) { console.log(JSON.stringify(state, null, 2)); process.exit(0); }
 console.log(`Stage ${next.stage}: ${next.name}`);
-if (teamReady) console.log(`Team: PM ${team.pm.name} <${team.pm.email}>, tech lead ${team.techLead.name} <${team.techLead.email}>`);
+if (teamReady) console.log(`Team: PM ${team.pm.name} <${team.pm.email}>, tech lead ${team.techLead.name} <${team.techLead.email}>${originUrl && !/github\.com[:/]/.test(originUrl) ? ' (identity checked through GitHub; repo is not on GitHub, so write access is not checked)' : ''}`);
 if (prd) console.log(`PRD: ${prd.file} (${prd.status}${prd.approved ? `, approved: ${prd.approved}` : ', not approved'})`);
 for (const a of state.areas) console.log(`Area ${a.id}: ${a.lifecycle}, ${a.scenarios} scenarios, ${a.stories} stories${a.stories ? (a.ticketsMatch ? ', tickets match' : ', TICKETS OUT OF DATE') : ''}${a.published ? ', published' : a.keptLocal ? ', kept local' : ''}`);
 for (const j of state.journeys) console.log(`Journey ${j.id}: ${j.validated ? (j.openFindings.length ? `findings open: ${j.openFindings.join('; ')}` : 'validated') : 'not checked yet'}`);

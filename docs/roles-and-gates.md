@@ -34,9 +34,17 @@ in on your machine (the `gh` command), not through a name typed in the chat.
 Where hGATE lets a **Technical PM** sign (GATE-DISC-BOUNDARY, GATE-REF-APPROVAL), the pipeline
 asks the tech lead. If your PM is the project's technical lead, name them as tech lead too.
 
+**Repos not on GitHub.** Identity is always checked through GitHub, even when the project's
+repo is on Bitbucket or another host, so the PM and tech lead need a GitHub account and `gh`
+signed in. Write access to the repo is checked only on GitHub; on another host it's skipped,
+but pushing the sign-off still needs write access there. A project with no remote yet (a
+practice project, or early work before the first push) can sign, with a warning that write
+access was not checked.
+
 This check is a guide, not a lock: someone could edit `.tintash-team.json` by hand or skip
 `/pipeline`. To enforce it, protect the main branch on GitHub and add a `CODEOWNERS` entry that
-needs the tech lead's review for `docs/verification/` and `.github/skills/*/status.md`.
+needs the tech lead's review for `docs/verification/` and `.github/skills/*/status.md`. On
+Bitbucket, use branch permissions and required approvers for the same purpose.
 
 ## Gate list
 

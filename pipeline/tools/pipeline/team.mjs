@@ -13,6 +13,8 @@
 //   bind                     Link this GitHub account to the role(s) whose email it owns
 // <role> is pm or tech-lead. The PM and the tech lead may be the same person.
 //
+// Identity is always checked through GitHub, wherever the code is hosted. Write access to the
+// repo is checked only when the repo is on GitHub.
 // This is a guide, not a lock: anyone can edit the file by hand. Use GitHub CODEOWNERS and
 // branch protection when a gate must be enforced.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -50,18 +52,23 @@ function identity() {
   const emails = new Set([publicEmail, ...(em.ok ? em.out.split('\n') : [])].map(norm).filter(Boolean));
   return { login, emails: [...emails], emailsReadable: em.ok };
 }
-function repoSlug() {
+// Write access is checked only for a GitHub repo. A repo on another host (such as Bitbucket)
+// can't be checked through GitHub; pushing the sign-off there needs write access anyway. A
+// project with no remote yet (a practice project, or work before the first push) gets a warning.
+function remote() {
   const r = run('git', ['remote', 'get-url', 'origin']);
-  return r.ok ? (r.out.match(/github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\/?$/)?.[1] ?? '') : '';
+  if (!r.ok || !r.out) return { url: '', slug: '' };
+  return { url: r.out, slug: r.out.match(/github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\/?$/)?.[1] ?? '' };
 }
 function repoAccess(login) {
-  const slug = repoSlug();
-  if (!slug) return { slug: '', permission: 'unknown', note: 'This repo has no GitHub remote, so write access was not checked.' };
+  const { url, slug } = remote();
+  if (!url) return { slug: '', permission: 'local', note: 'WARNING: this project has no remote yet, so write access was not checked. Push it to GitHub before the tech lead signs.' };
+  if (!slug) return { slug: '', permission: 'other-host', note: `Identity checked through GitHub. This project's remote (${url}) is not on GitHub, so write access was not checked here; pushing the sign-off needs write access on that host.` };
   const r = run('gh', ['api', `repos/${slug}/collaborators/${login}/permission`, '--jq', '.permission']);
   if (!r.ok) return { slug, permission: 'none', note: `${login} is not a collaborator on ${slug}, or GitHub would not say.` };
   return { slug, permission: r.out, note: '' };
 }
-const canWrite = a => a.permission === 'unknown' || ['admin', 'maintain', 'write'].includes(a.permission);
+const canWrite = a => ['local', 'other-host', 'admin', 'maintain', 'write'].includes(a.permission);
 
 // A person matches by their linked GitHub username, or (before it is linked) by email
 function matches(p, id) {

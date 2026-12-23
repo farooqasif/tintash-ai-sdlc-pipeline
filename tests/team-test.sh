@@ -59,6 +59,17 @@ as sara s@x.com write team check --role pm >/dev/null || fail "PM and tech lead 
 [ "$(grep -c '"change"' .tintash-team.json)" = 4 ] || fail "history entries"
 team show | grep -q "Tech lead changed from Ali" || fail "history shows the change"
 ok "PM or tech lead change roles; history kept; one person may hold both"
+
+git remote set-url origin git@bitbucket.org:acme/demo.git
+as sara s@x.com write team check --role pm | grep -q "not on GitHub, so write access was not checked" || fail "Bitbucket: signer allowed, with a note"
+as dev d@x.com write team check --role pm 2>/dev/null && fail "Bitbucket: identity still checked through GitHub"
+FAKE_LOGIN= team check --role pm 2>/dev/null && fail "Bitbucket: GitHub sign-in still needed"
+node tools/pipeline/state.mjs | grep -q "^Team: .*repo is not on GitHub" || fail "state notes the repo is not on GitHub"
+git remote remove origin
+said as sara s@x.com write team check --role pm | grep -q "no remote yet" || fail "no remote: warn and allow"
+as sara s@x.com write team check --role pm >/dev/null || fail "no remote must still allow"
+git remote add origin https://github.com/acme/demo.git
+ok "other hosts: identity through GitHub, access not checked; no remote yet warns"
 # state.mjs names the signers once the team exists (a minimal project at stages 3 and 4)
 mkdir -p .claude/skills/bmad .claude/skills/hgate-guide tools/verify-spec _bmad/custom _bmad-output/initiative-x
 touch _bmad/config.toml; printf '[core]\nactive_initiative = "initiative-x"\n' > _bmad/custom/config.toml
