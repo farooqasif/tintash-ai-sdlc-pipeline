@@ -128,6 +128,39 @@ sign-offs), one `.github/skills/<area>/` folder per area, and code in `src/` and
 
 Stages 5 to 10 repeat for each area, one area at a time.
 
+## See the project's progress
+
+**In your browser.** In Terminal, in the project folder:
+
+```bash
+npm run pipeline:view
+```
+
+A page opens with four tabs:
+
+- **Pipeline**: where the project is and what is finished.
+  - The top card shows **You are here**: the stage, the next step, who acts, the approval
+    it waits for, and how many of the 12 stages are done.
+  - A strip of stage boxes and a timeline mark every stage **Done**, **You are here**,
+    **In progress**, **Needs attention** or **Not started**. Stage 10 (Iterate) shows
+    **Only when needed**: it is not one of the 12 stages every project passes.
+  - Stages 5 to 9 list each area with its own state, for example "2 of 3 areas done".
+  - Beside the timeline: the notes, the PRD and its client approval, and the journeys.
+    Below it: each area's lifecycle, hGATE gates, tickets, scenarios and blockers.
+- **Board**, **Project** and **Scenarios**: hGATE's own viewer, already loaded with the
+  project (lifecycle and gates, how the areas connect, and the BDD scenarios).
+
+Click **Refresh** after files change. The page reads the project on this computer only
+(`127.0.0.1`), uploads nothing and changes no file. Press Ctrl+C in Terminal to stop it.
+
+**In Terminal**, the same stage and next step as text:
+
+```bash
+npm run pipeline
+```
+
+More in [Working as a team](docs/working-as-a-team.md#checking-status).
+
 ## Documentation
 
 - [Getting started](docs/getting-started.md): first-time setup and a first run on sample notes
