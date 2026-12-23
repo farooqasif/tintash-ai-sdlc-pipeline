@@ -122,8 +122,13 @@ the report, and records it once the tech lead approves.
 **By hand:** `/bc-refinement <area>`, commit, then `/bc-review <area> spec-only`. Running the
 review in the same session that wrote the spec means it is not independent.
 
-**Approval:** the PM confirms the business rules; **GATE-REF-APPROVAL** (tech lead or
-technical PM) approves the spec; **GATE-SREV-REPORT** (tech lead) approves the review.
+**Approval:** first the PM approves the business rules, then **GATE-REF-APPROVAL** (tech
+lead or technical PM) approves the spec, then **GATE-SREV-REPORT** (tech lead) approves the
+review. `/pipeline` records the PM's approval in the area's `decisions.md` under
+`## PM approval of the business rules`, with a fingerprint of `SKILL.md` and
+`bdd-scenarios.md` (`node tools/pipeline/state.mjs --spec-hash <area>`), and takes the PM off
+the Blockers line in `status.md`. `npm run pipeline` then shows "Tech lead approves the
+<area> spec", signed by the tech lead only.
 
 **Files:** in `.github/skills/<area>/`: `SKILL.md`, `domain-model.md`, `bdd-scenarios.md`,
 `decisions.md`, `status.md`, and any `*-acl.md`. The review report goes in
@@ -136,6 +141,10 @@ technical PM) approves the spec; **GATE-SREV-REPORT** (tech lead) approves the r
   that is next to build.
 - *A business rule with no scenario.* Every core rule in the area's `SKILL.md` needs at
   least one scenario, or the full review fails much later.
+- *The spec changed after the PM approved.* Any change to the words (not whitespace
+  alone) means the fingerprint no longer matches, so
+  `npm run pipeline` prints a WARNING and names the PM again. The PM approves the changed
+  rules; `/pipeline` adds a new approval section and does not edit the old one.
 - *A new rule appears.* It goes back into the PRD as a new version, and the client
   approves it, before the spec is approved.
 - *No Sequelize.* hGATE's build check needs a "Sequelize Models" section in

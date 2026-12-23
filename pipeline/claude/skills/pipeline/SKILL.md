@@ -77,6 +77,38 @@ the GitHub account signed in on this machine (`gh`), not through anything typed 
   `approved: "v<version>, approved by <name> (<organisation>) on <YYYY-MM-DD>"` to its
   frontmatter only after the PM, passing `team.mjs check --role pm`, confirms the client approved
   that version. Ask how the client approved (email, call, date) and put it in the commit message.
+- **PM approves the business rules (stage 5).** While an area is `REFINING` and the `Signs:`
+  lines name the PM, the PM approves the business rules before the tech lead approves the spec.
+  Do it once `bc-refinement` has written the drafts (`SKILL.md` and `bdd-scenarios.md`) and
+  returns for approval:
+  1. Run `node tools/pipeline/team.mjs check --role pm`. If it fails, stop as "Check before
+     every signature" says.
+  2. Show the PM the business rules (their IDs and text) and the scenarios that changed, and ask:
+     "Do you approve the business rules in the <area> spec?" Only an explicit yes counts.
+  3. Run `node tools/pipeline/state.mjs --spec-hash <area>` and append this section to
+     `.github/skills/<area>/decisions.md`, keeping the heading exactly:
+
+     ```markdown
+     ## PM approval of the business rules
+
+     **Asked:** Does the PM approve the business rules in the <area> spec?
+     **Decision/Action:** <PM name> (PM) approved <rule IDs, e.g. BR-01 to BR-23> on <YYYY-MM-DD> in the pipeline session ("<their words>"; `team.mjs check --role pm` passed as <GitHub username>). This is not GATE-REF-APPROVAL, which waits on <tech lead name> (Tech lead).
+     **Spec approved:** `<the spec-sha256:… line printed above>`
+     ```
+
+  4. In the area's `status.md`, under `## Current State` → `**Blockers:**`, rewrite the bullet so
+     it waits only on the tech lead, for example: "`REFINED` waits for <tech lead name>
+     (Tech lead) to approve the finished specification (`GATE-REF-APPROVAL`)". Remove only the
+     PM's part; keep any other blocker.
+  5. Commit with `pipeline: stage 5 PM approves the <area> business rules`, run the state
+     script again, and say the step now waits on the tech lead (`GATE-REF-APPROVAL`): the
+     state's `Next:` line reads "Tech lead approves the <area> spec" with only the tech lead
+     under `Signs:`.
+
+  The approval covers that exact `SKILL.md` and `bdd-scenarios.md` (whitespace aside). If the
+  words in either one change before
+  `GATE-REF-APPROVAL`, the state prints a WARNING and names the PM again: put the PM back on
+  the Blockers line and repeat these steps (append a new section; never edit an old one).
 - **New rules found later** (during refinement, review or a change) go back into the PRD as a new
   version and need the PRD owner's approval before the area's spec is approved.
 - Never edit a signed sign-off record or a persisted review report. A later attempt makes a new file.

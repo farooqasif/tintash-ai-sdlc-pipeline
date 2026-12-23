@@ -98,7 +98,9 @@ DISCOVERED -> REFINING -> REFINED -> SPEC_REVIEWED -> IMPLEMENTING -> IMPLEMENTE
 - Named in `.tintash-team.json`; checked through their GitHub account.
 - Provides the call notes and answers John's questions (stages 1–2).
 - Gets the client's approval and tells `/pipeline` who approved which version (stage 3).
-- Confirms business rules while scenarios are written (stage 5). If the PM is also the
+- Approves the business rules once the scenarios are drafted (stage 5), before the tech lead
+  approves the spec. `/pipeline` records it in the area's `decisions.md`; if the rules or
+  scenarios change afterwards, the PM approves again. If the PM is also the
   project's **Technical PM**, they may sign GATE-DISC-BOUNDARY and GATE-REF-APPROVAL.
 - Decides on tickets: write them, upload to Jira or Linear or keep local, and every status
   move ([Tickets](tickets.md)).

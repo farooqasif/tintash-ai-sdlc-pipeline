@@ -15,6 +15,12 @@ All notable changes to the Tintash delivery pipeline. Versions follow `VERSION`.
   lets that person sign from their own clone. The state script prints a `Signs:` line naming them.
 - The PM or the tech lead can change either role. Each change is kept in the file's history;
   gates not yet signed move to the new person.
+- **PM approval of the business rules (stage 5) is its own step.** `/pipeline` records it in
+  the area's `decisions.md` under `## PM approval of the business rules`, with a fingerprint
+  of `SKILL.md` and `bdd-scenarios.md` (`node tools/pipeline/state.mjs --spec-hash <area>`),
+  and takes the PM off the area's Blockers line. The state then shows "Tech lead approves the
+  <area> spec", signed by the tech lead only. If the words in either file change afterwards (whitespace
+  aside), the state warns and asks the PM again.
 - **Repos on Bitbucket or other hosts.** Identity is still checked through GitHub; write
   access is checked only for GitHub repos. A project with no remote yet can sign with a
   warning that write access wasn't checked.

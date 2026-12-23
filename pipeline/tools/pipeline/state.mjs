@@ -1,10 +1,12 @@
 // Works out where a Tintash pipeline project stands (BMad -> hGATE -> Sofia),
 // following the 12 stages of the Tintash AI Delivery Pipeline doc.
 // Usage: node tools/pipeline/state.mjs [--json]
+//        node tools/pipeline/state.mjs --spec-hash <area>   (prints the fingerprint the PM approves)
 // Reads files only. It never changes anything.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, basename, relative } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 
 const ROOT = process.cwd();
 const asJson = process.argv.includes('--json');
@@ -42,6 +44,33 @@ function changedAt(file) {
     }
   } catch { /* not a git repository */ }
   return statSync(file).mtimeMs;
+}
+// The PM approves an area's business rules (SKILL.md) and scenarios (bdd-scenarios.md).
+// This fingerprint of both files is recorded with the approval, so a later change to
+// either one means the PM approves again. Whitespace-only edits (trailing spaces, blank
+// lines, line endings) do not count as changes; any change to the words does.
+const tidy = text => text.split('\n').map(l => l.replace(/[ \t]+$/, '')).join('\n').replace(/\n{2,}/g, '\n\n').trim();
+function specHash(dir) {
+  const h = createHash('sha256');
+  for (const f of ['SKILL.md', 'bdd-scenarios.md']) h.update(`${f}\n${tidy(read(join(dir, f)))}\n`);
+  return `spec-sha256:${h.digest('hex').slice(0, 16)}`;
+}
+// Fingerprints recorded under "## PM approval of the business rules" headings in decisions.md
+function pmApprovals(dir) {
+  const text = read(join(dir, 'decisions.md'));
+  const sections = text.split(/^## /m).filter(sec => /^PM approval of the business rules\b/i.test(sec));
+  return { recorded: sections.length > 0, hashes: sections.flatMap(sec => [...sec.matchAll(/spec-sha256:[0-9a-f]{16}/g)].map(m => m[0])) };
+}
+const specHashArg = process.argv.indexOf('--spec-hash');
+if (specHashArg >= 0) {
+  const area = process.argv[specHashArg + 1] ?? '';
+  const dir = join('.github/skills', area);
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(area) || !existsSync(join(dir, 'SKILL.md'))) {
+    console.error(`No area "${area}" with a SKILL.md in .github/skills/`);
+    process.exit(2);
+  }
+  console.log(specHash(dir));
+  process.exit(0);
 }
 function runOk(cmd, args) {
   try { execFileSync(cmd, args, { cwd: ROOT, stdio: 'pipe' }); return true; } catch { return false; }
@@ -96,6 +125,13 @@ const bcs = bcRows.map(r => {
       && gates.indexOf(lastVer) > gates.map(g => g.Transition).lastIndexOf('CHANGING -> IMPLEMENTED'),
     scenarios: scenarioIds(join(dir, 'bdd-scenarios.md')),
     nextSkill: (status.match(/\*\*Recommended next skill:\*\*\s*`([^`]+)`/)?.[1] ?? ''),
+    ...(() => {
+      // only refinement waits on the PM's approval of the business rules
+      if (lifecycle !== 'REFINING') return { pmRulesApproved: false, pmApprovalStale: false };
+      const { recorded, hashes } = pmApprovals(dir);
+      const approved = hashes.includes(specHash(dir));
+      return { pmRulesApproved: approved, pmApprovalStale: recorded && !approved };
+    })(),
   };
 });
 const journeys = table(read('docs/context-map.md'), 'Cross-BC Journeys').map(j => {
@@ -180,7 +216,10 @@ function decide() {
       case 'DISCOVERED':
         if (active.length) continue; // refine only the area that is next to be built
         return { ...a, stage: 5, name: 'Write the scenarios', action: `Refine ${bc.id}`, skill: 'bc-refinement', args: bc.id, gate: 'H: PM approves the business rules, tech lead approves the spec', who: 'PM and tech lead' };
-      case 'REFINING': return { ...a, stage: 5, name: 'Write the scenarios', action: `Finish refining ${bc.id}`, skill: 'bc-refinement', args: bc.id, gate: 'H: PM approves the business rules, tech lead approves the spec', who: 'PM and tech lead' };
+      case 'REFINING':
+        if (bc.pmRulesApproved) return { ...a, stage: 5, name: 'Write the scenarios', action: `Tech lead approves the ${bc.id} spec`, skill: 'bc-refinement', args: bc.id, gate: 'H: tech lead approves the spec (GATE-REF-APPROVAL)', who: 'Tech lead' };
+        if (bc.pmApprovalStale) warnings.push(`The PM's approval of the ${bc.id} business rules is for an earlier version of its SKILL.md or bdd-scenarios.md (or records no spec fingerprint), so the PM approves again.`);
+        return { ...a, stage: 5, name: 'Write the scenarios', action: `Finish refining ${bc.id}`, skill: 'bc-refinement', args: bc.id, gate: 'H: PM approves the business rules, tech lead approves the spec', who: 'PM and tech lead' };
       case 'REFINED': return { ...a, stage: 5, name: 'Spec review', action: `Review the ${bc.id} spec`, skill: 'bc-review', args: `${bc.id} spec-only`, reviewer: true, gate: 'H: tech lead approves the review report', who: 'Tech lead' };
       case 'SPEC_REVIEWED':
         if (!bc.stories.length || !bc.ticketsMatch) return { ...a, stage: 6, name: 'Publish tickets', action: bc.stories.length ? `Update the stories for ${bc.id} so they match the scenarios` : `Write the epic and stories for ${bc.id} from the scenarios`, skill: 'bmad-agent-po', gate: 'Ask: "Write the stories now?"', who: 'PM' };
@@ -217,7 +256,7 @@ const state = {
   next, warnings,
   team: teamReady ? { pm: team.pm, techLead: team.techLead } : null,
   prd, notes: notes.map(rel), activeInitiative,
-  areas: bcs.map(b => ({ id: b.id, lifecycle: b.lifecycle, scenarios: b.scenarios.length, stories: b.stories.length, ticketsMatch: b.ticketsMatch, published: b.published, keptLocal: b.keptLocal, tracker: b.tracker, storyStates: b.stories.map(s => `${s.title}: ${s.state}${s.trackerId ? ` (${s.trackerId})` : ''}`) })),
+  areas: bcs.map(b => ({ id: b.id, lifecycle: b.lifecycle, scenarios: b.scenarios.length, stories: b.stories.length, ticketsMatch: b.ticketsMatch, published: b.published, keptLocal: b.keptLocal, tracker: b.tracker, pmRulesApproved: b.pmRulesApproved, storyStates: b.stories.map(s => `${s.title}: ${s.state}${s.trackerId ? ` (${s.trackerId})` : ''}`) })),
   journeys: journeys.map(j => ({ id: j.id, areas: j.bcs, validated: j.validated, openFindings: j.openFindings })),
 };
 if (asJson) { console.log(JSON.stringify(state, null, 2)); process.exit(0); }
