@@ -44,9 +44,12 @@ There are two places you type commands:
 brew install node uv git gh
 brew install --cask claude-code
 gh auth login
+gh auth refresh -h github.com -s user:email
 ```
 
-You need Node 22 or higher (`node -v` shows it). Don't have Homebrew? See
+`gh` signs you in to GitHub. The pipeline uses it to check who approves each gate, so the
+PM and tech lead need it, even when the project's code is on Bitbucket. The last command
+lets the pipeline match your work email to your GitHub account. You need Node 22 or higher (`node -v` shows it). Don't have Homebrew? See
 [Getting started](docs/getting-started.md).
 
 **2. Get this repo (once per Mac).** In Terminal, replace `<repo-url>` with this repo's
@@ -81,7 +84,11 @@ time, then inside Claude Code type:
 /pipeline
 ```
 
-Teammates do **not** run the installer again. They clone the project and run `claude`.
+On the first run, `/pipeline` asks for the PM's and the tech lead's name and email (they may
+be the same person). See [Who signs the gates](#who-signs-the-gates).
+
+Teammates do **not** run the installer again. They clone the project, run `gh auth login`
+once, and run `claude`.
 See [Working as a team](docs/working-as-a-team.md).
 
 ## What gets added to a project
@@ -120,7 +127,7 @@ sign-offs), one `.github/skills/<area>/` folder per area, and code in `src/` and
 | 1 Clean the notes | Call notes become one cited note | BMad (`/bmad-distill`) | PM checks the note |
 | 2 Draft the PRD | John drafts the PRD with the PM | `/bmad-agent-pm` | PM answers John's questions |
 | 3 Validate and approve the PRD | Open questions settled; client approves a version | `/bmad-agent-pm` | PM and tech lead review; **client approves** |
-| 4 Find the areas | Bounded contexts and how they connect | `/domain-exploration` | Tech lead or technical PM (GATE-DISC-BOUNDARY) |
+| 4 Find the areas | Bounded contexts and how they connect | `/domain-exploration` | Tech lead (GATE-DISC-BOUNDARY) |
 | 5 Write the scenarios, spec review | BDD scenarios for the next area; independent review | `/bc-refinement`, `/bc-review <area> spec-only` | PM confirms rules; tech lead approves spec (GATE-REF-APPROVAL) and review (GATE-SREV-REPORT) |
 | 6 Publish tickets | One epic per area, one story per Feature | `/bmad-agent-po` (Sofia) | PM: write them? upload where? |
 | 7 Build test-first | Plan, failing tests, code | `/bc-implementation` | Tech lead approves the plan |
@@ -131,6 +138,36 @@ sign-offs), one `.github/skills/<area>/` folder per area, and code in `src/` and
 | 12 Done | QA checks staging; stories closed | `/bmad-agent-po` | QA, then PM |
 
 Stages 5 to 10 repeat for each area, one area at a time.
+
+## Who signs the gates
+
+Each project names one **PM** and one **tech lead**. Only they can approve gates, each on
+their own machine, and the pipeline checks who you are through the GitHub account signed in
+with `gh`. A name typed in the chat isn't enough. Details:
+[Roles and gates](docs/roles-and-gates.md#who-may-sign).
+
+- **First run.** Whoever runs `/pipeline` first gives the PM's and the tech lead's name and
+  email. The PM and tech lead may be the same person. They're saved in `.tintash-team.json`,
+  which is committed. Projects made with 1.0.0 are asked once, on their next run.
+- **Signing a gate.** `npm run pipeline` shows a `Signs:` line naming who the next gate
+  needs. If that's not you (for example, a developer running the build), you can still do
+  the work up to the gate, but signing is blocked. Commit and push. The named person then
+  pulls, runs `/pipeline` on their own machine and signs.
+- **Changing the PM or tech lead.** The current PM or tech lead asks `/pipeline`, or runs
+  `npm run team -- set --role <pm|tech-lead> --name "<name>" --email <email>` in Terminal.
+  Each change is kept in the file's history. Gates already signed stay valid; gates not yet
+  signed now wait on the new person.
+- **Checking who you are.** `npm run team -- whoami` shows the GitHub account you're signed in
+  as and your roles here. `npm run team` shows the team and its history.
+- **Repo on Bitbucket or another host.** It still works: your identity is checked through
+  GitHub, but your write access to the repo isn't. That host checks it when you push the
+  sign-off. On GitHub, the pipeline also checks you have write access.
+- **Blocked when it should be you?** Check `npm run team -- whoami`. If GitHub keeps your
+  email private, run `gh auth refresh -h github.com -s user:email`. More in
+  [Troubleshooting](docs/troubleshooting.md).
+
+This is a guide, not a lock: someone could edit the team file by hand. To enforce approvals,
+use GitHub branch protection with `CODEOWNERS`, or Bitbucket branch permissions.
 
 ## Documentation
 
