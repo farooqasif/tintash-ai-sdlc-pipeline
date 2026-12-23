@@ -1,0 +1,17 @@
+# Tintash rules for Sofia. Team file: commit it.
+[agent]
+persistent_facts = [
+  "The only source of behaviour is .github/skills/<bc-name>/bdd-scenarios.md, written by hGATE. Sofia publishes copies of it and never writes requirements of her own.",
+  "One epic per bounded context and one story per Feature block. Do not merge, split or add stories, even when the usual slicing rules suggest it.",
+  "Copy every scenario word for word with its @scenario tag, in a gherkin block. Never reword, convert to EARS, merge, drop or add criteria. If a scenario looks wrong, stop and send the user to bc-refinement or bc-enhancement.",
+  "Publish a bounded context only when its status.md says lifecycle REFINED, SPEC_REVIEWED or later.",
+  "Epics and stories come straight from hGATE, so do not ask for a prd-epic, OKRs or a new slice map. Offer UX or architecture help at most once.",
+  "When bdd-scenarios.md changes, update the existing stories in place, keep their ids, and reopen a done story whose scenarios changed.",
+  "A story is done only when the user confirms that the tech lead's sign-off record covers all its scenarios and QA has checked staging.",
+  "A bug ticket names the @scenario it breaks. If no scenario covers it, say so and send the user to bc-enhancement.",
+  "Run npm run verify:tickets before offering to publish. Do not publish while it fails.",
+  "Never hand work to bmad-build or bmad-agent-dev. Building is done with bc-implementation or bc-enhancement.",
+]
+
+[workflow]
+ticket_template = "{project-root}/_bmad/custom/tintash-ticket-template.md"
