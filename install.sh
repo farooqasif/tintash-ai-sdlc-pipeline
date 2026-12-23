@@ -70,6 +70,8 @@ echo "4/7 /pipeline mediator and checks"
 mkdir -p .claude/skills/pipeline tools/pipeline tools/ticket-check
 cp "$P/claude/skills/pipeline/SKILL.md" .claude/skills/pipeline/SKILL.md
 cp "$P/tools/pipeline/state.mjs" tools/pipeline/state.mjs
+cp "$P/tools/pipeline/view.mjs" tools/pipeline/view.mjs
+rm -rf tools/pipeline/viewer && cp -R "$P/tools/pipeline/viewer" tools/pipeline/viewer
 cp "$P/tools/ticket-check/check.mjs" tools/ticket-check/check.mjs
 
 echo "5/7 package.json, tests and .gitignore"
@@ -80,6 +82,7 @@ npm pkg set \
   "scripts.verify:tickets=node tools/ticket-check/check.mjs" \
   "scripts.verify:properties=node tools/business-verification/verify.mjs --root ." \
   "scripts.pipeline=node tools/pipeline/state.mjs" \
+  "scripts.pipeline:view=node tools/pipeline/view.mjs" \
   "scripts.project:sync=node tools/project-projection/generate.mjs --root ." \
   "scripts.project:check=node tools/project-projection/generate.mjs --root . --check" \
   "scripts.project:status=node tools/project-status/generate.mjs --root ."

@@ -2,6 +2,9 @@
 
 - Run the whole flow with `/pipeline`. It works out the stage from the project's files
   (`node tools/pipeline/state.mjs`), starts the next step and stops at every gate.
+- To see the whole flow and hGATE's board in a browser, the user runs
+  `npm run pipeline:view` in Terminal. It keeps running until Ctrl+C, so start it from
+  Claude Code only when asked, and in the background.
 - BMad covers call notes to the approved PRD. hGATE covers everything after it.
   The PRD in `_bmad-output/` is input to hGATE, not the behavioural specification.
 - Do not start `domain-exploration` until the user confirms the PRD is approved.

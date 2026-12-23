@@ -202,8 +202,8 @@ const next = decide();
 const state = {
   next, warnings,
   prd, notes: notes.map(rel), activeInitiative,
-  areas: bcs.map(b => ({ id: b.id, lifecycle: b.lifecycle, scenarios: b.scenarios.length, stories: b.stories.length, ticketsMatch: b.ticketsMatch, published: b.published, keptLocal: b.keptLocal, tracker: b.tracker, storyStates: b.stories.map(s => `${s.title}: ${s.state}${s.trackerId ? ` (${s.trackerId})` : ''}`) })),
-  journeys: journeys.map(j => ({ id: j.id, areas: j.bcs, validated: j.validated, openFindings: j.openFindings })),
+  areas: bcs.map(b => ({ id: b.id, name: b.name, lifecycle: b.lifecycle, scenarios: b.scenarios.length, stories: b.stories.length, ticketsMatch: b.ticketsMatch, published: b.published, keptLocal: b.keptLocal, tracker: b.tracker, storyStates: b.stories.map(s => `${s.title}: ${s.state}${s.trackerId ? ` (${s.trackerId})` : ''}`) })),
+  journeys: journeys.map(j => ({ id: j.id, name: j.name, areas: j.bcs, validated: j.validated, openFindings: j.openFindings })),
 };
 if (asJson) { console.log(JSON.stringify(state, null, 2)); process.exit(0); }
 console.log(`Stage ${next.stage}: ${next.name}`);

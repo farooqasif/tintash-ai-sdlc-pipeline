@@ -2,6 +2,20 @@
 
 All notable changes to the Tintash delivery pipeline. Versions follow `VERSION`.
 
+## Unreleased
+
+### Added
+
+- Pipeline viewer (`npm run pipeline:view`, `tools/pipeline/view.mjs` and
+  `tools/pipeline/viewer/`): one browser page for the whole flow. The **Pipeline** tab
+  shows the next step, who acts and the approval it waits for. It shows BMad's notes, PRD
+  and client approval, then each area's scenarios, spec review, tickets, build and full
+  review with hGATE's gate progress and blockers, then the journey checks and QA. The
+  **Board**, **Project** and **Scenarios** tabs are hGATE's own viewer, loaded with the
+  project without picking a folder. The page is served on `127.0.0.1` only, reads the
+  project on every Refresh and changes no project file.
+- `npm run pipeline -- --json` now includes each area's and journey's name.
+
 ## 1.0.0 (2026-12-23)
 
 First release.

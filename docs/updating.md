@@ -75,7 +75,8 @@ rm -rf tools/{bdd-traceability,verify-spec,shared,project-projection,project-sta
 
 Only remove those names. Your areas also live in `.github/skills/`, and must stay. Then run
 the installer with the new `HGATE_REF`, check `git diff`, run `npm run verify:spec` and
-`npm run verify:bdd`, and commit. Upgrading BMad in an existing project goes through BMad's
+`npm run verify:bdd`, open `npm run pipeline:view` and check that its Board, Project and
+Scenarios tabs still load (they use hGATE's viewer), and commit. Upgrading BMad in an existing project goes through BMad's
 own update (`/bmad` inside Claude Code offers it). Agree any upgrade with the pipeline owner
 first, and do it between areas, not in the middle of one.
 

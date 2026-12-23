@@ -90,13 +90,14 @@ See [Working as a team](docs/working-as-a-team.md).
 | `.claude/skills/<hgate skill>` | Links so Claude Code finds the hGATE skills | Installer |
 | `.claude/skills/pipeline/SKILL.md` | The `/pipeline` mediator | This repo (updated on re-install) |
 | `tools/pipeline/state.mjs` | Works out the stage (`npm run pipeline`) | This repo (updated on re-install) |
+| `tools/pipeline/view.mjs`, `tools/pipeline/viewer/` | The pipeline viewer: the whole flow and hGATE's viewer in one page (`npm run pipeline:view`) | This repo (updated on re-install) |
 | `tools/ticket-check/check.mjs` | Checks stories copy the scenarios (`npm run verify:tickets`) | This repo (updated on re-install) |
 | `tools/bdd-traceability`, `tools/verify-spec`, `tools/shared`, `tools/project-projection`, `tools/project-status`, `tools/gherkin-viewer`, `tools/business-verification` | hGATE's checks and viewer | hGATE |
 | `docs/change-classification.md`, `docs/hgate-project.schema.json` | hGATE reference files | hGATE |
 | `_bmad/custom/bmad-agent-po.toml`, `_bmad/custom/tintash-ticket-template.md` | Sofia's Tintash rules | Your team (kept on re-install) |
 | `CLAUDE.md` | hGATE's project instructions plus the Tintash pipeline section | Tintash section updated on re-install |
 | `.github/workflows/hgate-verify.yml` | GitHub Actions check: hGATE checks, tests, `verify:tickets` | Installer (only if missing) |
-| `package.json` | npm scripts: `pipeline`, `verify:spec`, `verify:bdd`, `verify:tickets`, `verify:properties`, `project:sync`, `project:check`, `project:status` (and `test` if there was none) | Installer |
+| `package.json` | npm scripts: `pipeline`, `pipeline:view`, `verify:spec`, `verify:bdd`, `verify:tickets`, `verify:properties`, `project:sync`, `project:check`, `project:status` (and `test` if there was none) | Installer |
 | `jest.config.js`, `tsconfig.json`, `src/`, `test/` | TypeScript and Jest, only if the project had no test runner | Installer |
 | `.gitignore` | Adds `node_modules/`, `.hgate/`, `.DS_Store`, `_bmad/custom/*.user.toml` | Installer |
 | `.tintash-pipeline` | Which pipeline, BMad and hGATE versions were installed | Installer |

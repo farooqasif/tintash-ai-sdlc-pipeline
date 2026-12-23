@@ -95,18 +95,31 @@ npm run pipeline
 It prints the stage, each area's lifecycle and tickets, any journey findings, and the next
 step with who acts. It only reads files; it changes nothing.
 
-**In the hGATE viewer** (a page in your browser). In Terminal:
+**In the pipeline viewer** (a page in your browser). In Terminal, in the project folder:
 
 ```bash
-npm run project:sync
-npm run project:status
-open tools/gherkin-viewer/index.html
+npm run pipeline:view
 ```
 
-Click **Load project** and pick the project folder. The **Board** tab shows each area's
-lifecycle and gates, **Project** shows how areas connect, and **Scenarios** shows the BDD
-scenarios. Nothing is uploaded. If `project:sync` changed `docs/hgate-project.json`, commit
-it.
+It opens one page with four tabs:
+
+- **Pipeline**: the next step, who acts and which approval it waits for, then the whole
+  flow. BMad's steps (notes, PRD, client approval) come first. Each area follows with its
+  scenarios, spec review, tickets, build and full review, its hGATE gate progress and any
+  blockers. The journey checks and QA close the flow. Below the flow are the notes, the PRD
+  and the journeys.
+- **Board**, **Project** and **Scenarios**: hGATE's own viewer, already loaded with the
+  project. **Board** shows each area's lifecycle and gates, **Project** shows how the areas
+  connect, and **Scenarios** shows the BDD scenarios.
+
+Click **Refresh** after files change. The page reads the project on this computer only
+(it is served at `127.0.0.1`), nothing is uploaded, and it changes no project file. Press
+Ctrl+C in Terminal to stop it. If the Pipeline tab says `docs/hgate-project.json` is out of
+date, run `npm run project:sync` and commit the file.
+
+hGATE's viewer still works on its own: run `npm run project:sync` and
+`npm run project:status`, then `open tools/gherkin-viewer/index.html`, click
+**Load project** and pick the project folder.
 
 **In Jira or Linear**, if the area's tickets were published: one epic per area, with its
 stories in To Do, In Progress, In Review or Done (see [Tickets](tickets.md)).
