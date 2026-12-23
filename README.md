@@ -165,5 +165,5 @@ everything else. See [Updating](docs/updating.md).
 
 ## Support
 
-Pipeline owner: `<name>` (replace with the owner's name and Slack handle).
+Pipeline owner: Farooq Asif (farooq@tintash.com).
 Report problems with the exact command you ran and the full message you saw.
